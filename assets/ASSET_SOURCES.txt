@@ -1,0 +1,20 @@
+External image sources
+======================
+
+Kenney Tiny Dungeon atlas
+  https://kenney.nl/assets/tiny-dungeon
+  CC0 1.0; original atlas is mirrored at
+  https://github.com/TheBestNinja/math-dungeon-crawler/blob/main/public/assets/tilemap_packed.png
+
+Kenney RPG UI sheet
+  https://github.com/TheBestNinja/math-dungeon-crawler/blob/main/public/assets/ui/uipack_rpg_sheet.png
+  CC0; see source/kenney_ui_license.txt.
+
+Kenney arrow-key icons used by the touchscreen buttons
+  https://kenney.nl/assets/input-prompts
+  CC0; PNG sources and license are in assets/source.
+
+Capybara photograph
+  https://commons.wikimedia.org/wiki/File:046_Capybara_by_the_river_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg
+  © Giles Laurent, gileslaurent.com, CC BY-SA 4.0.
+  The in-game sprite is a cropped/rounded version of the photograph.

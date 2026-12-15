@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/Acid.cs" id="1_acid"]
+[ext_resource type="Texture2D" path="res://assets/kenney_acid.png" id="2_acid_texture"]
+
+[sub_resource type="CircleShape2D" id="CircleShape_acid"]
+radius = 22.0
+
+[node name="Acid" type="Area2D"]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_acid")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_acid_texture")
+scale = Vector2(3.0, 3.0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape_acid")
