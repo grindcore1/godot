@@ -1,0 +1,18 @@
+# Unreal Engine generated
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+.vs/
+*.sln
+*.code-workspace
+Makefile
+CMakeLists.txt
+*.vcxproj
+*.vcxproj.filters
+
+# Python caches
+__pycache__/
