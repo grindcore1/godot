@@ -1,7 +1,0 @@
-root = true
-
-[*]
-charset = utf-8
-
-[*.{cs,h,cpp}]
-insert_final_newline = true
