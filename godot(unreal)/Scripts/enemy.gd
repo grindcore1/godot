@@ -14,9 +14,10 @@ const WALK_SPEED := 92.0
 var direction := -1
 var left_limit := 0.0
 var right_limit := 0.0
-var health := MAX_HEALTH
+@export var health := MAX_HEALTH
 var alive := true
 var _hit_flash := 0.0
+@onready var synchronizer: MultiplayerSynchronizer = $MultiplayerSynchronizer
 
 func _ready() -> void:
 	var atlas := AtlasTexture.new()
@@ -26,8 +27,20 @@ func _ready() -> void:
 	sprite.scale = Vector2(0.135, 0.135)
 	attack_area.body_entered.connect(_on_body_entered)
 
+func configure_network() -> void:
+	set_multiplayer_authority(1, true)
+	var sync := get_node("MultiplayerSynchronizer") as MultiplayerSynchronizer
+	var config := SceneReplicationConfig.new()
+	config.add_property(NodePath(".:position"))
+	config.add_property(NodePath(".:health"))
+	sync.root_path = NodePath("..")
+	sync.replication_config = config
+	sync.public_visibility = true
+
 func _physics_process(delta: float) -> void:
 	if not alive:
+		return
+	if not is_multiplayer_authority():
 		return
 	velocity.y += GRAVITY * delta
 	velocity.x = WALK_SPEED * direction
@@ -44,6 +57,8 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate = Color.WHITE
 
 func hit(damage: int = 1) -> void:
+	if not is_multiplayer_authority():
+		return
 	if not alive:
 		return
 	health -= damage
@@ -56,4 +71,6 @@ func hit(damage: int = 1) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is CapybaraPlayer:
+		if body.networked and not multiplayer.is_server():
+			return
 		body.take_damage(1)

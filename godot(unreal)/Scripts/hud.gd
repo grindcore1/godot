@@ -3,14 +3,18 @@ class_name GameHUD
 
 signal pause_pressed
 signal restart_pressed
+signal host_requested
+signal join_requested(address: String)
 
 var health_bar: ProgressBar
 var health_label: Label
 var score_label: Label
+var inventory_label: Label
 var state_label: Label
 var pause_button: Button
 var restart_button: Button
 var perf_label: Label
+var network_status: Label
 var overlay: ColorRect
 
 func _ready() -> void:
@@ -25,6 +29,12 @@ func set_health(current: int, maximum: int) -> void:
 
 func set_score(score: int, total: int, defeats: int = 0) -> void:
 	score_label.text = "ОРЕШКИ  %02d / %02d     ПАТРУЛЬНЫЕ  %d" % [score, total, defeats]
+
+func set_inventory(nuts: int, healing_items: int) -> void:
+	inventory_label.text = "СОБРАНО: фундук %d   лечебные предметы %d [H/Y]" % [nuts, healing_items]
+
+func set_network_status(message: String) -> void:
+	network_status.text = message
 
 func set_stats_visible(is_visible: bool) -> void:
 	perf_label.visible = is_visible
@@ -47,7 +57,7 @@ func _build_hud() -> void:
 	panel.name = "Panel"
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.position = Vector2(24, 22)
-	panel.custom_minimum_size = Vector2(380, 118)
+	panel.custom_minimum_size = Vector2(440, 145)
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -61,7 +71,9 @@ func _build_hud() -> void:
 	box.add_child(health_bar)
 	score_label = _label("ОРЕШКИ  00 / 09", 17)
 	box.add_child(score_label)
-	var controls := _label("A/D или ←/→: движение    SPACE/A: прыжок    J/X: удар", 13)
+	inventory_label = _label("ЗАПАС: фундук 0   лечебные предметы 1 [H/Y]", 14)
+	box.add_child(inventory_label)
+	var controls := _label("A/D: движение   SPACE: прыжок   J: удар   H: предмет", 13)
 	box.add_child(controls)
 
 	pause_button = Button.new()
@@ -71,6 +83,33 @@ func _build_hud() -> void:
 	pause_button.custom_minimum_size = Vector2(140, 44)
 	pause_button.pressed.connect(func(): pause_pressed.emit())
 	add_child(pause_button)
+
+	var network_box := VBoxContainer.new()
+	network_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	network_box.position = Vector2(-330, 82)
+	network_box.custom_minimum_size = Vector2(310, 82)
+	network_box.add_theme_constant_override("separation", 3)
+	add_child(network_box)
+	var network_row := HBoxContainer.new()
+	network_box.add_child(network_row)
+	var host_button := Button.new()
+	host_button.text = "HOST"
+	host_button.custom_minimum_size.x = 82
+	host_button.pressed.connect(func(): host_requested.emit())
+	network_row.add_child(host_button)
+	var address := LineEdit.new()
+	address.name = "ServerAddress"
+	address.text = "127.0.0.1"
+	address.placeholder_text = "IP сервера"
+	address.custom_minimum_size.x = 130
+	network_row.add_child(address)
+	var join_button := Button.new()
+	join_button.text = "JOIN"
+	join_button.custom_minimum_size.x = 74
+	join_button.pressed.connect(func(): join_requested.emit(address.text.strip_edges()))
+	network_row.add_child(join_button)
+	network_status = _label("Сеть: одиночная игра", 13)
+	network_box.add_child(network_status)
 
 	perf_label = _label("ПРОФИЛЬ", 14)
 	perf_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)

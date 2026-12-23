@@ -15,6 +15,10 @@ run/main_scene="res://scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://assets/capybara_icon.png"
 
+[autoload]
+
+NetworkManager="*res://scripts/NetworkManager.gd"
+
 [display]
 
 window/size/viewport_width=1080

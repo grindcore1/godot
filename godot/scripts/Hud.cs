@@ -31,21 +31,32 @@ public partial class Hud : Control
 		BuildPauseControls(ui);
 		BuildTouchControls(canvas);
 
-		_player = GetTree().GetFirstNodeInGroup("player") as Player ?? null!;
-		if (_player != null)
-		{
-			_player.StatsChanged += UpdateUi;
-			UpdateUi();
-		}
+		BindLocalPlayer();
 	}
 
 	public override void _Process(double delta)
 	{
+		if (_player == null)
+			BindLocalPlayer();
 		if (_player != null)
 		{
 			_speedLabel.Text = _player.SpeedTimeLeft > 0
 				? $"Ускорение: {_player.SpeedTimeLeft:0.0} с"
 				: "Ускорение: готово";
+		}
+	}
+
+	private void BindLocalPlayer()
+	{
+		foreach (var node in GetTree().GetNodesInGroup("player"))
+		{
+			if (node is not Player candidate || !candidate.IsMultiplayerAuthority())
+				continue;
+
+			_player = candidate;
+			_player.StatsChanged += UpdateUi;
+			UpdateUi();
+			return;
 		}
 	}
 

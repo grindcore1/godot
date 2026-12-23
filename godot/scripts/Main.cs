@@ -21,10 +21,7 @@ public partial class Main : Node2D
 		CreateMovableCrate();
 		AddChild(GD.Load<PackedScene>("res://scenes/bullet_pool.tscn").Instantiate());
 
-		var playerScene = GD.Load<PackedScene>("res://scenes/player.tscn");
-		var player = playerScene.Instantiate<Player>();
-		player.Position = new Vector2(128, 126);
-		AddChild(player);
+		GetNode("/root/NetworkManager").Call("register_main", this);
 
 		AddChild(GD.Load<PackedScene>("res://scenes/UI.tscn").Instantiate());
 	}

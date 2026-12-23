@@ -15,3 +15,5 @@ shape = SubResource("CircleShape2D_pickup")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 1
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]

@@ -15,6 +15,7 @@ func _ready() -> void:
 		_button(JOY_BUTTON_A),
 	])
 	_add_action("attack", 0.2, [_key(KEY_J), _button(JOY_BUTTON_X)])
+	_add_action("use_item", 0.2, [_key(KEY_H), _button(JOY_BUTTON_Y)])
 	_add_action("pause_game", 0.2, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	_add_action("restart_game", 0.2, [_key(KEY_R)])
 	_add_action("debug_stats", 0.2, [_key(KEY_F3)])

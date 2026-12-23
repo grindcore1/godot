@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Scripts/player.gd" id="1"]
 [ext_resource type="Script" path="res://Scripts/health_component.gd" id="2"]
 [ext_resource type="AudioStream" path="res://Assets/knife_slice.ogg" id="3"]
+[ext_resource type="Script" path="res://Scripts/inventory_state.gd" id="4"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 radius = 27.0
@@ -25,14 +26,24 @@ texture_filter = 1
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2")
 
+[node name="HealthSync" type="MultiplayerSynchronizer" parent="."]
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="InventorySync" type="MultiplayerSynchronizer" parent="Inventory"]
+
 [node name="HitSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3")
 max_distance = 1100.0
 attenuation = 1.0
 
 [node name="Camera2D" type="Camera2D" parent="."]
+enabled = false
 position_smoothing_enabled = true
 position_smoothing_speed = 5.0
 limit_left = 0
 limit_top = 0
 limit_bottom = 720
+
+[node name="MotionSync" type="MultiplayerSynchronizer" parent="."]

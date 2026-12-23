@@ -64,7 +64,7 @@ public partial class MainMenu : Control
 
 		_help = new Label
 		{
-			Text = "Управление: стрелки клавиатуры.",
+			Text = "Стрелки - движение, Space или Enter - сигнал капибары.",
 			Position = new Vector2(260, 510),
 			Size = new Vector2(560, 36),
 			HorizontalAlignment = HorizontalAlignment.Center,

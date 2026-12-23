@@ -18,6 +18,7 @@ public partial class Player : CharacterBody2D
 	private Timer _speedTimer = null!;
 	private Sprite2D _sprite = null!;
 	private Area2D _pickupDetector = null!;
+	private Vector2 _spriteScale;
 	private int _health;
 	private bool _invulnerable;
 	private bool _dead;
@@ -37,6 +38,18 @@ public partial class Player : CharacterBody2D
 		};
 		if (_sprite.GetParent() == null)
 			AddChild(_sprite);
+		_spriteScale = _sprite.Scale;
+
+		var multiplayerSynchronizer = GetNodeOrNull<MultiplayerSynchronizer>("MultiplayerSynchronizer");
+		multiplayerSynchronizer?.SetMultiplayerAuthority(GetMultiplayerAuthority());
+
+		var camera = GetNodeOrNull<Camera2D>("Camera2D");
+		if (camera != null)
+		{
+			camera.Enabled = IsMultiplayerAuthority();
+			if (camera.Enabled)
+				camera.MakeCurrent();
+		}
 
 		_pickupDetector = GetNodeOrNull<Area2D>("PickupDetector") ?? new Area2D
 		{
@@ -82,9 +95,21 @@ public partial class Player : CharacterBody2D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (!IsMultiplayerAuthority())
+			return;
+
 		var direction = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
 		Velocity = direction * CurrentSpeed;
 		MoveAndSlide();
+
+		if (Input.IsActionJustPressed("ui_accept"))
+		{
+			var networkManager = GetNodeOrNull<Node>("/root/NetworkManager");
+			if (networkManager != null && networkManager.Call("is_network_game").AsBool())
+				Rpc(nameof(ActionRpc));
+			else
+				ActionRpc();
+		}
 
 		if (_invulnerable && Engine.GetPhysicsFrames() % 8 < 4)
 			_sprite.Modulate = new Color(1, 1, 1, 0.45f);
@@ -99,7 +124,7 @@ public partial class Player : CharacterBody2D
 
 	public void TakeDamage(int amount)
 	{
-		if (_dead || _invulnerable || amount <= 0)
+		if (!IsMultiplayerAuthority() || _dead || _invulnerable || amount <= 0)
 			return;
 
 		var remainingDamage = amount;
@@ -163,6 +188,21 @@ public partial class Player : CharacterBody2D
 		UpdateStats();
 	}
 
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+	public void ActionRpc()
+	{
+		var senderId = Multiplayer.GetRemoteSenderId();
+		if (senderId == 0 && !IsMultiplayerAuthority())
+			return;
+		if (senderId != 0 && senderId != GetMultiplayerAuthority())
+			return;
+
+		GD.Print($"{Name} подаёт сигнал!");
+		var tween = CreateTween();
+		tween.TweenProperty(_sprite, "scale", _spriteScale * 1.25f, 0.12);
+		tween.TweenProperty(_sprite, "scale", _spriteScale, 0.12);
+	}
+
 	private void UpdateStats()
 	{
 		EmitSignal(SignalName.StatsChanged);
@@ -170,7 +210,7 @@ public partial class Player : CharacterBody2D
 
 	private void OnPickupZoneAreaEntered(Area2D area)
 	{
-		if (area is PickupItem pickup)
+		if (IsMultiplayerAuthority() && area is PickupItem pickup)
 			pickup.Collect(this);
 	}
 
