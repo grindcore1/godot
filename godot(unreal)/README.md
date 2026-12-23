@@ -1,58 +1,78 @@
-# Capybara Creek — Godot port of practice Days 3–4
+# Capybara Creek
 
-A single 2D platformer project covering the practical outcomes of the supplied Unreal Day 3 and Day 4 assignments. Unreal-only editor steps, UCLASS macros, UMG and Niagara are represented by their native Godot counterparts rather than simulated Unreal files.
+## О проекте
 
-## Run
+### Питч на 30 секунд
 
-Open this folder (`project.godot`) in **Godot 4.4.1** (or Godot 4.3+) and press **F6/F5**. No plugins or C++ toolchain are required.
+- **Хук:** Вечерний Пантанал кажется спокойным, пока на пути не появляются патрульные капибары. Проведи свою капибару через три экрана и собери все орешки, не растеряв здоровье.
+- **Жанр:** 2D платформер с исследованием уровня, сбором предметов и простым боем.
+- **Игровой цикл:** двигаться и прыгать по платформам → обходить или атаковать патрульных → собирать фундук и восстанавливать здоровье → пройти уровень и собрать девять орешков.
+- **USP:** узнаваемый герой-капибара и фотографии настоящей капибары, фундука и реки Парагвай вместо сгенерированных иллюстраций; короткий coyote time, hit-stop и тряска камеры добавляют отзывчивости платформеру.
+- **Статус:** играбельный прототип на Godot. Основной цикл, HUD, эффекты и звуки работают; подготовлена Linux/X11 Shipping-сборка. Это один уровень, а изображение героя - фотография с анимацией позы, не отдельный многокадровый спрайт-лист.
 
-## Controls
+## Что я сделал
 
-- **A/D** or **Left/Right**: move
-- **Space**, **W**, **Up**, or gamepad **A**: jump
-- **J** or gamepad **X**: bonk nearby patrol capybaras
-- **Esc** or gamepad **Start**: pause/resume
-- **R**: restart after winning or running out of health
-- **F3**: show/hide live FPS, process/physics frame time and node count
-- Left stick: movement (InputMap deadzone **0.20**)
+Я объединил практические задания за третий и четвёртый дни в один проект на Godot и выбрал тему капибар. Получился двухмерный платформер: игрок проходит уровень из трёх экранов, собирает фундук и встречает патрульных капибар.
 
-## What is implemented
+В проекте я:
 
-- Three-screen orthographic level, realistic sourced Paraguay river background, platforms, five patrol enemies and nine photo-textured hazelnuts.
-- Player state changes (`idle`, `run`, `jump`, `fall`, `attack`, `death`), direction flip, buffered jump, **0.12 s coyote time**, and a reusable health component.
-- HUD with anchored health bar, score, responsive controls hint, pause and restart. Health changes and death are signalled to the HUD; the HUD does not poll health in `_process`.
-- Attack → enemy health → hit particles/audio → enemy defeat; damage → invulnerability flash/knockback → HUD → death/restart. Hit feedback includes a brief hit-stop and camera shake.
-- One-shot self-cleaning particle bursts, 2D audio attenuation, and audio players freed after playback.
-- Runtime-configured keyboard/gamepad actions in `Scripts/input_setup.gd`.
-- Export preset: **Linux/X11 Shipping** (`export_presets.cfg`). In Godot, install export templates, select that preset and export. Verify the exported executable from `build/linux/` outside the editor.
-- The source photograph has mipmaps disabled and nearest sampling, matching the assignment's 2D texture setup.
+- настроил управление с клавиатуры и геймпада через действия `InputMap`;
+- добавил движение, прыжок, буфер прыжка и coyote time длительностью **0,12 секунды**;
+- сделал здоровье отдельным компонентом, а HUD обновляется по сигналам при изменении здоровья и счёта;
+- добавил пять патрульных врагов, сбор орешков, лечение, атаку, урон и перезапуск после победы или поражения;
+- сделал паузу, эффекты попадания, тряску камеры, короткий hit-stop и пространственный звук с затуханием;
+- добавил переключаемые по F3 показатели FPS, времени кадра и количества узлов;
+- подготовил экспортный preset Linux/X11 и собрал исполняемую версию игры.
 
-## Unreal-to-Godot mapping
+## Управление
 
-| Assignment concept | Godot implementation |
+- **A/D** или **←/→** - движение;
+- **Space**, **W**, **↑** или геймпад **A** - прыжок;
+- **J** или геймпад **X** - удар по ближайшим патрульным;
+- **Esc** или геймпад **Start** - пауза и возврат в игру;
+- **R** - перезапуск после победы или поражения;
+- **F3** - показать или скрыть показатели производительности;
+- левый стик - движение, dead zone **0,20**.
+
+## Запуск и сборка
+
+Открой папку с `project.godot` в **Godot** и запусти проект клавишей **F5**. 
+
+Готовый Linux-билд: `build/linux/CapybaraCreek.x86_64`. Экспортный preset **Linux/X11 Shipping** находится в `export_presets.cfg`; для повторного экспорта установи шаблоны экспорта Godot и выбери этот preset.
+
+## Что было непривычно
+
+Исходные задания были написаны для Unreal Engine, поэтому их движковые особенности нельзя буквально перенести в Godot. Вместо Paper2D и Flipbook я использовал `Sprite2D` и анимацию позы, вместо Enhanced Input - `InputMap`, вместо UMG и делегатов - HUD-сцену и сигналы, вместо Niagara - одноразовые `GPUParticles2D`.
+
+Я также разобрался, как разделять проект на сцены и компоненты, как обрабатывать сигналы, управлять паузой и временем игры и почему при перезапуске важно вернуть `SceneTree` в обычное состояние.
+
+| Понятие из задания | Реализация в Godot |
 |---|---|
-| Paper2D Sprite / Flipbook | `Sprite2D` using the sourced capybara photograph, plus named state/pose animation in `player.gd` |
-| Orthographic camera | `Camera2D`, 1280×720 viewport and three-screen camera limits |
-| `UObject` / Actor / component | `Node` / `CharacterBody2D` / reusable `HealthComponent` node |
-| `UPROPERTY` / `UFUNCTION` / Blueprint exposure | exported script properties, public methods and Godot signals |
-| Enhanced Input / IA / IMC / dead zone | named `InputMap` actions; keyboard, gamepad axis and button events; 0.20 deadzone |
-| UMG / `BindWidget` / delegates | responsive `CanvasLayer` HUD and strongly wired Godot signals |
-| Niagara / auto-destroy | one-shot `GPUParticles2D`, freed on completion |
-| Sound Cue / attenuation | external Kenney sound streams and `AudioStreamPlayer2D` with distance attenuation |
-| Shipping / Cook / Package | Linux/X11 export preset |
+| Paper2D Sprite / Flipbook | `Sprite2D`, состояния и анимация позы в `Scripts/player.gd` |
+| Ортографическая камера | `Camera2D`, viewport 1280×720 и лимиты на три экрана |
+| `UObject` / Actor / component | `Node` / `CharacterBody2D` / компонент `HealthComponent` |
+| `UPROPERTY` / `UFUNCTION` / Blueprint | экспортируемые свойства, публичные методы и сигналы GDScript |
+| Enhanced Input / IA / IMC / dead zone | именованные действия `InputMap`, клавиатура и геймпад |
+| UMG / `BindWidget` / delegates | HUD на `CanvasLayer` и сигналы Godot |
+| Niagara / auto-destroy | одноразовые `GPUParticles2D`, освобождаемые по завершении |
+| Sound Cue / attenuation | аудиопотоки Kenney и `AudioStreamPlayer2D` с затуханием |
+| Shipping / Cook / Package | экспортный preset Linux/X11 |
 
-Godot does not have Unreal's UHT, Blueprint reflection, Paper2D flipbook assets, UMG, Niagara, or `SpawnActor`/`NewObject` distinction. Scenes/resources, typed GDScript, signals, node instantiation and the export pipeline are used in their place.
+В Godot нет UHT, Blueprint reflection, UMG, Niagara и различия Unreal между `SpawnActor` и `NewObject`. Здесь `PackedScene.instantiate()` создаёт игровые объекты, `new()` - ресурсы и данные, а дочерние узлы вроде `HealthComponent` принадлежат своей сцене. Экспортируемые свойства видны в Inspector, сигналы заменяют Blueprint-делегаты. Фото капибары - один внешний кадр, поэтому состояние героя показывается flip, squash и bob, а не несуществующими кадрами спрайт-листа.
 
-In the memory/reflection part of the exercise, a Godot `PackedScene.instantiate()` creates world actors (player, patrol, pickup), `new()` creates data/resources such as collision shapes and particle materials, and scene children such as `HealthComponent` are owned/released with their parent. Exported variables are Inspector-editable; signals replace Blueprint-assignable delegates. The capybara photo is a single sourced still image, so state changes are expressed with flip, squash and bob rather than pretending it is a downloaded multi-frame sprite sheet.
+## Ассеты и лицензии
 
-## Profiling / hand-in notes
+Иллюстрации и звуки взяты из интернета, не нарисованы и не сгенерированы мной. Для капибары использована фотография Giles Laurent, для фона - фотография реки Парагвай, для предметов - фотография фундука. Звуковые эффекты взяты из наборов Kenney. Ссылки и условия использования указаны в [`Assets/CREDITS.md`](Assets/CREDITS.md): фотографии Wikimedia Commons распространяются по CC BY-SA, звуки Kenney - CC0. Исходные изображения не изменены; кадрирование и цветовая маска применяются в игре.
 
-- Press **F3** for live FPS, process/physics frame time and node count; use **Debugger → Profiler/Monitors** for deeper inspection. The scene uses a fixed 1280×720 logical viewport and a three-screen world (`3072` units), so compare frame time at start, in the middle, and while all five enemies are active.
-- Current expectations on a desktop GPU: 60 FPS target, frame budget **16.67 ms**. Record actual process/physics frame time on the machine used for the demo; values depend on hardware and should not be fabricated.
-- Main scene: `Scenes/Main.tscn`. Separate player, enemy and pickup scenes are in `Scenes/`.
-- The level is built from collision-backed static platforms and includes three screen markers. Nine nuts support a complete win/restart loop.
-- Suggested 5–7 minute demo: controls and coyote jump; collect nuts and show HUD; bonk patrols and show effects/sound; pause/resume; export and run outside the editor.
+## Проверка и результат
 
-## External asset credits and license
+Я проверил запуск проекта и экспортированной Linux-сборки в Godot 4.4.1 в headless-режиме. Индикатор по **F3** показывает FPS, время кадра и физики, а также количество узлов.
 
-See [`Assets/CREDITS.md`](Assets/CREDITS.md). The capybara, background and hazelnut photos are CC BY-SA 4.0 and require attribution/share-alike; Kenney audio is CC0. Source images are unmodified; crop/keying happens at runtime.
+Фактические значения производительности зависят от компьютера. Их нужно снять на устройстве для демонстрации в трёх точках: в начале уровня, в середине и во время боя с врагами. Ориентир для 60 FPS - бюджет **16,67 мс** на кадр; конкретные замеры не подменяются предположениями.
+
+## Что можно улучшить дальше
+
+- вручную проверить геймпад и разные разрешения экрана;
+- записать реальные замеры производительности на целевом компьютере;
+- при необходимости заменить фотографию капибары на лицензированный многокадровый игровой спрайт-лист.
+
